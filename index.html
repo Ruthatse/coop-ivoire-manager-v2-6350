@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoopIvoire Manager - Gestion Intégrée</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .active-nav { @apply bg-green-600 text-white; }
+        .loader { border-top-color: #16a34a; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <div id="app" class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <nav class="w-full md:w-64 bg-white border-r border-gray-200 flex-shrink-0">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-green-700 flex items-center gap-2">
+                    <i data-lucide="sprout"></i> CoopIvoire
+                </h1>
+            </div>
+            <div class="px-4 space-y-2">
+                <button onclick="showSection('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-green-50 transition-colors">
+                    <i data-lucide="layout-dashboard"></i> Accueil
+                </button>
+                <button onclick="showSection('members')" id="nav-members" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-green-50 transition-colors">
+                    <i data-lucide="users"></i> Membres
+                </button>
+                <button onclick="showSection('stocks')" id="nav-stocks" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-green-50 transition-colors">
+                    <i data-lucide="package"></i> Stocks
+                </button>
+                <button onclick="showSection('finance')" id="nav-finance" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-green-50 transition-colors">
+                    <i data-lucide="wallet"></i> Finance
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+            <!-- Dashboard Section -->
+            <section id="section-dashboard" class="section hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800">Tableau de Bord</h2>
+                    <p class="text-gray-500">Aperçu global de la coopérative</p>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 uppercase">Total Membres</p>
+                                <h3 id="stat-members" class="text-2xl font-bold">0</h3>
+                            </div>
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="users"></i></div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 uppercase">Articles en Stock</p>
+                                <h3 id="stat-stocks" class="text-2xl font-bold">0</h3>
+                            </div>
+                            <div class="p-3 bg-orange-50 text-orange-600 rounded-lg"><i data-lucide="package"></i></div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 uppercase">Solde de Caisse</p>
+                                <h3 id="stat-finance" class="text-2xl font-bold">0 FCFA</h3>
+                            </div>
+                            <div class="p-3 bg-green-50 text-green-600 rounded-lg"><i data-lucide="trending-up"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Members Section -->
+            <section id="section-members" class="section hidden">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="w-full lg:w-1/3">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-8">
+                            <h3 class="text-xl font-bold mb-4">Ajouter un Membre</h3>
+                            <form id="form-member" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Nom Complet</label>
+                                    <input type="text" name="name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Rôle</label>
+                                    <select name="role" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                        <option value="Producteur">Producteur</option>
+                                        <option value="Collecteur">Collecteur</option>
+                                        <option value="Administrateur">Administrateur</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Téléphone</label>
+                                    <input type="tel" name="phone" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                </div>
+                                <button type="submit" class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">Enregistrer</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rôle</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Téléphone</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="list-members" class="bg-white divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stocks Section -->
+            <section id="section-stocks" class="section hidden">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="w-full lg:w-1/3">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-8">
+                            <h3 class="text-xl font-bold mb-4">Nouvel Article</h3>
+                            <form id="form-stock" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Désignation</label>
+                                    <input type="text" name="item_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Quantité</label>
+                                    <input type="number" name="quantity" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Unité</label>
+                                    <select name="unit" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                        <option value="kg">Kilogrammes (kg)</option>
+                                        <option value="tonnes">Tonnes (t)</option>
+                                        <option value="sacs">Sacs</option>
+                                        <option value="litres">Litres</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">Ajouter au stock</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Article</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantité</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Unité</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="list-stocks" class="bg-white divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Finance Section -->
+            <section id="section-finance" class="section hidden">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="w-full lg:w-1/3">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-8">
+                            <h3 class="text-xl font-bold mb-4">Nouvelle Transaction</h3>
+                            <form id="form-finance" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Type</label>
+                                    <select name="type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                        <option value="income">Entrée (Revenu)</option>
+                                        <option value="expense">Sortie (Dépense)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Montant (FCFA)</label>
+                                    <input type="number" name="amount" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Description</label>
+                                    <textarea name="description" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 p-2 border"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">Valider</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="list-finance" class="bg-white divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Configuration Supabase
+        const SUPABASE_URL = "https://gglltmvtzrmonfwsgsgb.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_ikEDWbUZQ1iI2cD6ux1fgQ_z85UYaLo";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            showSection('dashboard');
+            loadAllData();
+        });
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-nav', 'bg-green-600', 'text-white'));
+            document.getElementById(`nav-${sectionId}`).classList.add('active-nav', 'bg-green-600', 'text-white');
+        }
+
+        // Chargement des données
+        async function loadAllData() {
+            await Promise.all([
+                fetchMembers(),
+                fetchStocks(),
+                fetchFinance()
+            ]);
+            updateDashboard();
+        }
+
+        async function fetchMembers() {
+            const { data, error } = await supabase.from('members').select('*').order('created_at', { ascending: false });
+            if (error) return console.error(error);
+            const container = document.getElementById('list-members');
+            container.innerHTML = data.map(m => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">${m.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">${m.role}</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">${m.phone}</td>
+                </tr>
+            `).join('');
+            document.getElementById('stat-members').innerText = data.length;
+        }
+
+        async function fetchStocks() {
+            const { data, error } = await supabase.from('stocks').select('*').order('created_at', { ascending: false });
+            if (error) return console.error(error);
+            const container = document.getElementById('list-stocks');
+            container.innerHTML = data.map(s => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap font-medium">${s.item_name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${s.quantity}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${s.unit}</td>
+                </tr>
+            `).join('');
+            document.getElementById('stat-stocks').innerText = data.length;
+        }
+
+        async function fetchFinance() {
+            const { data, error } = await supabase.from('finance').select('*').order('created_at', { ascending: false });
+            if (error) return console.error(error);
+            const container = document.getElementById('list-finance');
+            let balance = 0;
+            container.innerHTML = data.map(f => {
+                const isIncome = f.type === 'income';
+                balance += isIncome ? f.amount : -f.amount;
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(f.created_at).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${f.description}</td>
+                        <td class="px-6 py-4 whitespace-nowrap font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}">
+                            ${isIncome ? '+' : '-'}${f.amount.toLocaleString()} FCFA
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('stat-finance').innerText = balance.toLocaleString() + ' FCFA';
+        }
+
+        // Formulaires
+        document.getElementById('form-member').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const { error } = await supabase.from('members').insert([Object.fromEntries(formData)]);
+            if (!error) { e.target.reset(); fetchMembers(); }
+        };
+
+        document.getElementById('form-stock').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const { error } = await supabase.from('stocks').insert([Object.fromEntries(formData)]);
+            if (!error) { e.target.reset(); fetchStocks(); }
+        };
+
+        document.getElementById('form-finance').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const { error } = await supabase.from('finance').insert([Object.fromEntries(formData)]);
+            if (!error) { e.target.reset(); fetchFinance(); }
+        };
+
+        function updateDashboard() {
+            // Les stats sont mises à jour dans les fonctions fetch respectives
+        }
+    </script>
+</body>
+</html>
